@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6b4f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sophie">
+<title>Sophie</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#f5f3ee; --card:#ffffff; --ink:#1f2a24; --muted:#6b756f; --line:#e3e0d8;
+    --accent:#2f6b4f; --accent-soft:#e3efe8; --rest:#efece5; --danger:#b3402f; --today:#e8734f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#151917; --card:#1f2522; --ink:#e9eeeb; --muted:#9aa59f; --line:#2f3733;
+      --accent:#6fbf95; --accent-soft:#25352c; --rest:#232926; --danger:#e07a68; --today:#f08a68;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#151917; --card:#1f2522; --ink:#e9eeeb; --muted:#9aa59f; --line:#2f3733;
+    --accent:#6fbf95; --accent-soft:#25352c; --rest:#232926; --danger:#e07a68; --today:#f08a68;
+  }
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);
+    padding:calc(14px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+  h1{font-size:24px;margin:0}
+  .hoje{color:var(--muted);font-size:14px;margin-top:2px}
+  .summary{margin-top:6px;font-size:15px}
+  .summary b{color:var(--accent)}
+  main{padding:12px 16px;display:flex;flex-direction:column;gap:12px;max-width:720px;margin:0 auto}
+  .med{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .status{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:14px}
+  .med.dar .status{background:var(--accent);color:#fff}
+  .med.dar.dado .status{background:var(--accent-soft);color:var(--ink)}
+  .med.folga .status{background:var(--rest)}
+  .status .big{font-size:22px;font-weight:700;line-height:1.1}
+  .status .small{font-size:14px;opacity:.85;margin-top:3px}
+  .check{min-width:112px;min-height:48px;border-radius:12px;border:2px solid #fff;background:transparent;
+    color:#fff;font-size:15px;font-weight:600;padding:0 12px}
+  .med.dar.dado .check{border-color:var(--accent);background:var(--accent);color:#fff}
+  .fields{padding:12px 14px 4px;display:flex;flex-direction:column;gap:8px}
+  .nome{width:100%;font-size:18px;font-weight:600;border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;background:var(--bg);color:var(--ink)}
+  .nome::placeholder{color:var(--muted);font-weight:400}
+  .nome:focus,.fields select:focus,.fields input[type=date]:focus{outline:none;border-color:var(--accent)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .lbl{font-size:14px;color:var(--muted);flex:none}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:1 1 220px}
+  .seg button{flex:1;border:none;background:var(--card);color:var(--ink);font-size:15px;padding:10px 6px;min-height:44px}
+  .seg button.on{background:var(--accent);color:#fff;font-weight:600}
+  .fields input[type=date]{font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+    background:var(--bg);color:var(--ink);min-height:44px}
+  .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:10px 14px}
+  .day{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:10px;
+    background:var(--bg);border:1px solid var(--line);font-size:13px}
+  .day .wd{color:var(--muted)}
+  .day .dn{font-weight:700;font-size:16px}
+  .day.p{background:var(--accent-soft);border-color:transparent}
+  .day.t{outline:2px solid var(--today);outline-offset:-1px}
+  .dot{width:20px;height:12px;border-radius:6px;background:transparent;border:1px dashed var(--muted)}
+  .day.p .dot{border:none;background:linear-gradient(90deg,var(--accent) 50%,#a8e6cc 50%)}
+  .foot{display:flex;justify-content:space-between;align-items:center;padding:4px 14px 12px}
+  .foot small{color:var(--muted);font-size:13px}
+  .del{background:none;border:none;color:var(--danger);font-size:14px;padding:8px 4px}
+  .empty{text-align:center;color:var(--muted);padding:40px 16px}
+  .fab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;
+    background:var(--accent);color:#fff;border:none;border-radius:999px;padding:14px 20px;
+    font-size:16px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+    padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sophie</h1>
+  <div class="hoje" id="hoje"></div>
+  <div class="summary" id="summary"></div>
+</header>
+<main id="lista"></main>
+<button class="fab" id="add">+ Adicionar comprimido</button>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KEY = 'sophie-meds-v1';
+const DAY = 864e5;
+const WD = ['dom','seg','ter','qua','qui','sex','sáb'];
+const WDL = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+const toUTC = s => { const [y,m,d] = s.split('-').map(Number); return Date.UTC(y,m-1,d); };
+const iso = t => new Date(t).toISOString().slice(0,10);
+const hojeISO = () => { const n = new Date(); return iso(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); };
+const valido = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+const fmt = s => { const d = new Date(toUTC(s)); return `${d.getUTCDate()}/${String(d.getUTCMonth()+1).padStart(2,'0')}`; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// freq: 'alt' = dia sim, dia não (a partir de "inicio", um dia em que ela toma); 'diario' = todos os dias
+function toma(med, dia){
+  if (med.freq === 'diario') return true;
+  const diff = Math.round((toUTC(dia) - toUTC(med.inicio)) / DAY);
+  return ((diff % 2) + 2) % 2 === 0;
+}
+
+let meds;
+try { meds = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+if (!Array.isArray(meds)) {
+  // 01/12/2026 foi folga, então ela toma em 02/12/2026
+  meds = [{ id: Date.now(), nome: '', freq: 'alt', inicio: '2026-12-02', dados: {} }];
+}
+const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(meds)); } catch(e) {} };
+salvar();
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function proximo(med, dia){
+  for (let i = 1; i < 4; i++) { const d = iso(toUTC(dia) + i*DAY); if (toma(med, d)) return i === 1 ? 'amanhã' : `${WDL[new Date(toUTC(d)).getUTCDay()]} (${fmt(d)})`; }
+  return '';
+}
+
+function render(){
+  const h = hojeISO(), d = new Date(toUTC(h));
+  document.getElementById('hoje').textContent = `Hoje é ${WDL[d.getUTCDay()]}, ${d.getUTCDate()} de ${MES[d.getUTCMonth()]}`;
+  const hojeMeds = meds.filter(m => toma(m, h));
+  const dadosHoje = hojeMeds.filter(m => m.dados && m.dados[h]).length;
+  document.getElementById('summary').innerHTML = !meds.length ? '' :
+    hojeMeds.length === 0 ? 'Hoje não tem comprimido.' :
+    dadosHoje === hojeMeds.length ? '<b>Tudo dado hoje ✓</b>' :
+    `Hoje: <b>${dadosHoje} de ${hojeMeds.length}</b> ${hojeMeds.length === 1 ? 'comprimido dado' : 'comprimidos dados'}`;
+
+  const lista = document.getElementById('lista');
+  if (!meds.length) { lista.innerHTML = '<div class="empty">Nenhum comprimido cadastrado.<br>Toque em “+ Adicionar comprimido”.</div>'; return; }
+
+  lista.innerHTML = meds.map(m => {
+    const dar = toma(m, h), dado = !!(m.dados && m.dados[h]);
+    const nome = m.nome.trim() || 'Comprimido';
+    const big = dar ? (dado ? `${esc(nome)}: dado ✓` : `Hoje é dia de dar`) : 'Hoje é folga';
+    const small = dar ? (dado ? 'Pronto por hoje' : esc(nome)) : `${esc(nome)} · próximo: ${proximo(m, h)}`;
+    const dias = Array.from({length:7}, (_, i) => {
+      const di = iso(toUTC(h) + i*DAY), dd = new Date(toUTC(di)), p = toma(m, di);
+      return `<div class="day ${p?'p':''} ${i===0?'t':''}"><span class="wd">${i===0?'hoje':WD[dd.getUTCDay()]}</span><span class="dn">${dd.getUTCDate()}</span><span class="dot"></span></div>`;
+    }).join('');
+    return `<section class="med ${dar?'dar':'folga'} ${dado?'dado':''}" data-id="${m.id}">
+      <div class="status">
+        <div><div class="big">${big}</div><div class="small">${small}</div></div>
+        ${dar ? `<button class="check" data-a="dado">${dado ? 'Desfazer' : 'Marcar dado'}</button>` : ''}
+      </div>
+      <div class="fields">
+        <input class="nome" data-a="nome" placeholder="Nome do comprimido (ex.: Apoquel 16 mg)" value="${esc(m.nome)}" enterkeyhint="done">
+        <div class="row"><span class="lbl">Frequência</span>
+          <div class="seg"><button data-a="freq" data-v="alt" class="${m.freq==='alt'?'on':''}">Dia sim, dia não</button><button data-a="freq" data-v="diario" class="${m.freq==='diario'?'on':''}">Todos os dias</button></div>
+        </div>
+        ${m.freq === 'alt' ? `<div class="row"><span class="lbl">Um dia em que ela toma</span><input type="date" data-a="inicio" value="${m.inicio}"></div>` : ''}
+      </div>
+      <div class="strip">${dias}</div>
+      <div class="foot"><small>${m.freq==='alt' ? 'Alterna sozinho a partir da data acima' : 'Recorrente, todos os dias'}</small><button class="del" data-a="del">Excluir</button></div>
+    </section>`;
+  }).join('');
+}
+
+const lista = document.getElementById('lista');
+const achar = el => { const s = el.closest('.med'); return s && meds.find(m => String(m.id) === s.dataset.id); };
+
+lista.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const m = achar(b); if (!m) return;
+  const h = hojeISO();
+  if (b.dataset.a === 'dado') {
+    m.dados = m.dados || {};
+    if (m.dados[h]) { delete m.dados[h]; toast('Desmarcado'); } else { m.dados[h] = true; toast('Comprimido marcado como dado'); }
+    // guarda só os últimos 60 dias
+    const lim = iso(toUTC(h) - 60*DAY);
+    Object.keys(m.dados).forEach(k => { if (k < lim) delete m.dados[k]; });
+  } else if (b.dataset.a === 'freq') {
+    m.freq = b.dataset.v;
+    if (m.freq === 'alt' && !valido(m.inicio)) m.inicio = h;
+  } else if (b.dataset.a === 'del') {
+    if (!confirm(`Excluir "${m.nome.trim() || 'Comprimido'}"?`)) return;
+    meds = meds.filter(x => x !== m); toast('Excluído');
+  } else return;
+  salvar(); render();
+});
+
+// nome: salva enquanto digita, sem redesenhar (para não perder o foco)
+lista.addEventListener('input', e => {
+  if (e.target.dataset.a !== 'nome') return;
+  const m = achar(e.target); if (!m) return;
+  m.nome = e.target.value; salvar();
+});
+lista.addEventListener('change', e => {
+  const m = achar(e.target); if (!m) return;
+  if (e.target.dataset.a === 'nome') { render(); }
+  if (e.target.dataset.a === 'inicio' && valido(e.target.value)) { m.inicio = e.target.value; salvar(); render(); toast('Data salva'); }
+});
+lista.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.a === 'nome') e.target.blur(); });
+
+document.getElementById('add').addEventListener('click', () => {
+  const m = { id: Date.now(), nome: '', freq: 'diario', inicio: hojeISO(), dados: {} };
+  meds.push(m); salvar(); render();
+  const el = lista.querySelector(`[data-id="${m.id}"] .nome`);
+  if (el) { el.scrollIntoView({behavior:'smooth', block:'center'}); el.focus(); }
+});
+
+render();
+// vira o dia sozinho se o app ficar aberto
+let ultimo = hojeISO();
+setInterval(() => { if (hojeISO() !== ultimo) { ultimo = hojeISO(); render(); } }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && hojeISO() !== ultimo) { ultimo = hojeISO(); render(); } });
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
